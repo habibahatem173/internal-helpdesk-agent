@@ -1,0 +1,41 @@
+# LlamaIndex / RAG
+llama-index-core
+llama-index-embeddings-huggingface
+llama-index-vector-stores-chroma
+
+# Vector database
+chromadb
+
+# LLM
+llama-index-llms-openai-like
+
+# Structured outputs / validation
+pydantic
+pydantic-settings
+
+# Agent workflow
+langgraph
+langgraph-checkpoint-sqlite
+
+# API
+fastapi
+uvicorn
+
+# UI
+streamlit
+
+# Environment
+python-dotenv
+
+# HTTP
+httpx
+
+# Testing
+pytest
+pytest-asyncio
+
+# Data processing
+pandas
+
+# Markdown
+markdown
