@@ -100,7 +100,7 @@ def evaluate_retrieval() -> dict:
         matched = expected_doc in retrieved_doc_ids
 
         if hit_at_5:
-          passed += 1
+            passed += 1
 
         results.append(
             {
