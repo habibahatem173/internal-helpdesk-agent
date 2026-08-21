@@ -19,6 +19,5 @@ def classifier(state: AgentState):
     {"role": "user", "content": state["request"]} # request
     ]
     text = llm.invoke(messages).content
-    state["classification"] = text.strip()  
-    print(f"Classified request as: {state['classification']}")
-    return text
+    print(f"Classified request as: {text.strip()}")
+    return {"classification": text.strip()}

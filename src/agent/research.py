@@ -17,6 +17,6 @@ def research(state: AgentState):
             3. Output ONLY the optimized search query string. Do not include quotes, explanations, or additional formatting."""
     
     ctx = retrieve(prompt)
-    state["context"] = ctx
-    print(f"Retrieved context: {state['context']}")
-    return ctx
+    state["findings"] = ctx
+    print(f"Retrieved findings: {state['findings']}")
+    return {"findings": ctx}

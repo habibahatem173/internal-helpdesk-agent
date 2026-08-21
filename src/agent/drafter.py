@@ -18,10 +18,9 @@ def drafter(state: AgentState):
         ("system", system_prompt),
         ("user", f"""Employee Request: {state['request']}\n
                     Category: {state.get('classification')}\n
-                    Retrieved KB Context: {state['context']}""")
+                    Retrieved KB Findings: {state['findings']}\n""")
     ]
 
     draft_output = structured_llm.invoke(messages)
-    state["draft"] = draft_output
-    print(f"Draft created: {state['draft']}")
+    print(f"Draft created: {draft_output}")
     return {"draft": draft_output}
