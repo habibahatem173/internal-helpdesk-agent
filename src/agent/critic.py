@@ -1,5 +1,5 @@
 from src.agent.AgentState import AgentState
-from src.agent.llm import llm
+from src.agent.llm import get_llm
 import re, json
 
 
@@ -16,12 +16,13 @@ def critic(state: AgentState):
         )
 
     try:
-            data = _extract_json(llm.invoke(prompt).content)
-            score = float(data.get("score", 0.5))
-            gaps = str(data.get("gaps", ""))
+        llm = get_llm()
+        data = _extract_json(llm.invoke(prompt).content)
+        score = float(data.get("score", 0.5))
+        gaps = str(data.get("gaps", ""))
     except Exception:
         score, gaps = 0.5, "Could not parse critic output; treat as incomplete."
 
-    print(f"\U0001F9D0 Critic -> quality_score = {round(score,2)}" + (f' | gap: {gaps[:50]}' if gaps else ""))
+    print(f"\U0001F9D0 Critic -> quality_score = {round(score,2)}" + (f' | gap: {gaps[:100]}' if gaps else ""))
     return {"quality_score": score, "critique": gaps}
 

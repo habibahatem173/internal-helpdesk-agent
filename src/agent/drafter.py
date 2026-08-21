@@ -1,15 +1,10 @@
-from src.agent.research import research
-from src.agent.llm import llm
-from src.agent.AgentState import AgentState
-from pydantic import BaseModel, Field
+from src.agent.llm import get_llm
+from src.agent.AgentState import AgentState, Draft
 
-class Draft(BaseModel):
-    subject: str = Field(description="A concise and clear subject line for the email.")
-    recipient: str = Field(description="The email address of the employee who submitted the request.")
-    body: str = Field(description="The complete email message, including greeting, answer/policy, and sign-off. Formatted with line breaks for readability.")
-    confidence: float = Field(description="A score between 0.0 and 1.0 indicating how confident you are that the retrieved context fully answers the request.")
+
 
 def drafter(state: AgentState):
+    llm = get_llm()
     structured_llm = llm.with_structured_output(Draft)
 
     system_prompt = """You are an expert Helpdesk Communications Agent. Draft a professional email reply based strictly on the retrieved context. Do not invent answers."""
@@ -22,5 +17,10 @@ def drafter(state: AgentState):
     ]
 
     draft_output = structured_llm.invoke(messages)
-    print(f"Draft created: {draft_output}")
+    print(f"""\U0001F4DD Draft\n
+Subject: {draft_output.subject}\n
+Recipient: {draft_output.recipient}\n
+Body: {draft_output.body}\n""")
+# score: {draft_output.confidence}\n""")
+
     return {"draft": draft_output}

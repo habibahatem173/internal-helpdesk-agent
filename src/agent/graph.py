@@ -11,7 +11,7 @@ def build_graph():
     builder = StateGraph(AgentState)
     for name, fn in [("planner", planner), ("classifier", classifier),
                     ("research", research),("drafter", drafter), 
-                    ("critic", critic), ("decision", decision)]:
+                    ("critic", critic)]:
         builder.add_node(name, fn)
 
     builder.add_edge(START, "planner")
@@ -19,21 +19,30 @@ def build_graph():
     builder.add_edge("classifier", "research")
     builder.add_edge("research", "drafter")
     builder.add_edge("drafter", "critic")
-    builder.add_edge("critic", "decision")
-    builder.add_edge("decision", END) ##########
+    builder.add_edge("critic", END) ##########
     # builder.add_edge("decision", "------")
+    # builder.add_edge("-------", "------")
     # builder.add_edge("--------", END)
     
-    # builder.add_conditional_edges("decision", decision, {"retry": "planner", "approved": "-----"}) #######
+    builder.add_conditional_edges("critic", decision, {"Retry": "planner", "Approved": END}) #######
 
     system = builder.compile()
     print("Graph compiled \u2713")
+    return system
 
 
-build_graph()
+system = build_graph()
 
-#     initial = {"goal": "AI code-assistant market", "iteration": 0,
-#            "completed_tasks": [], "findings": "", "sources": [],
-#            "quality_score": 0.0, "critique": "", "report": {}}
+initial_state = {
+"request": "Hi, I locked my laptop after entering the wrong password three times. How do I unlock my account?",
+# "user_email": "alex.smith@company.com",
+"iteration": 0,
+"classification": "",
+"draft": {},
+"quality_score": 0.0,
+"findings": "",
+"security_flag": False,
+"decision_flag": False
+}
 
-# final = system.invoke(initial)
+final = system.invoke(initial_state)

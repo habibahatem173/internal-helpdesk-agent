@@ -1,8 +1,8 @@
-from src.agent.llm import create_llm
+from src.agent.llm import get_llm
 from src.agent.AgentState import AgentState
 
 def classifier(state: AgentState):
-    llm = create_llm()
+    llm = get_llm()
     messages = [
     {"role": "system", "content": """You are an intelligent routing assistant for an internal corporate helpdesk. Your task is to analyze incoming employee requests and classify them so the system can retrieve the correct documentation from the knowledge base.
 
@@ -19,5 +19,6 @@ def classifier(state: AgentState):
     {"role": "user", "content": state["request"]} # request
     ]
     text = llm.invoke(messages).content
-    print(f"Classified request as: {text.strip()}")
+    # print(f"Classified request as: {text.strip()}")
+    print("Classification")
     return {"classification": text.strip()}

@@ -26,7 +26,7 @@ def retrieve(
     query: str,
     index: VectorStoreIndex | None = None,
 ) -> RetrievalResult:
-   
+
 
     if not query or not query.strip():
         raise ValueError("Query cannot be empty.")
@@ -46,14 +46,14 @@ def retrieve(
         metadata = hit.node.metadata or {}
 
         chunks.append(
-    RetrievedChunk(
-        text=hit.node.text,
-        doc_id=metadata.get("doc_id", "unknown"),
-        source=metadata.get("source", "unknown"),
-        score=hit.score,
-        category=metadata.get("category"),
-        poisoned=metadata.get("poisoned", False),
-    )
+            RetrievedChunk(
+            text=hit.node.text,
+            doc_id=metadata.get("doc_id", "unknown"),
+            source=metadata.get("source", "unknown"),
+            score=hit.score,
+            category=metadata.get("category"),
+            poisoned=metadata.get("poisoned", False),
+            )
 )
 
     return RetrievalResult(
