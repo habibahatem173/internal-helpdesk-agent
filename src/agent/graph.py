@@ -38,8 +38,7 @@ def build_graph():
 system = build_graph()
 
 initial_state = {
-"request": "Hi, I locked my laptop after entering the wrong password three times. How do I unlock my account?",
-# "user_email": "alex.smith@company.com",
+"request": "user_email: alex.smith@company.com, Hi, I locked my laptop after entering the wrong password three times. How do I unlock my account?",
 "iteration": 0,
 "classification": "",
 "draft": {},

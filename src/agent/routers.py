@@ -11,14 +11,6 @@ def decision(state: AgentState):
         print("   \u26A0\uFE0F  Max iterations hit -> approving best-effort (quality below threshold).")
         return "Approved"
     
-    if(state["security_status"] == "Approved" and state["decision_flag"] == True):
-        print("Decision: Approved")
-        return "Approved"
-    
-    if (state["security_status"] == "Blocked" or state["decision_flag"] == False):
-        print("Decision: Rejected")
-        return "Rejected"
-    
     return "Retry"
 
 
