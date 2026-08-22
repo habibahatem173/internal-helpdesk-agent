@@ -5,12 +5,11 @@ from src.agent.llm import get_llm
 def security_guard(state: AgentState):
     llm = get_llm()
 
-    if state["iteration"] <= 1:
-        securityGuardResult = run_security_guard(state['findings'], llm)
+    if state["iteration"] > 1:
+        return {"security_status": "Approved"}
 
-    if securityGuardResult.blocked == None:
-        securityGuardResult.blocked = False
-
+    securityGuardResult = run_security_guard(state['findings'], llm)
+    
     if securityGuardResult.blocked == True:
         print(f"\U0001F6AB Security Guard -> Blocked due to: {securityGuardResult.block_reason}")
         return {"security_status": "Blocked"}
