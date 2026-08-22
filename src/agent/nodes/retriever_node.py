@@ -1,5 +1,5 @@
 from src.rag.retriever import retrieve
-from src.agent.models import AgentState
+from src.agent.state import AgentState
 
 def research(state: AgentState):
         prompt = f"""System Message:
@@ -17,8 +17,7 @@ def research(state: AgentState):
         2. Focus strictly on core technical terms, policy names, error codes, or action items relevant to the {state['classification']} domain.
         3. Output ONLY the optimized search query string. Do not include quotes, explanations, or additional formatting."""
 
-        ctx = retrieve(prompt).chunks
-        state["findings"] = ctx
+        retrievalResult = retrieve(prompt)
         # print(f"Retrieved findings: {state['findings']}")
         print(f"\U0001F50D Research")
-        return {"findings": ctx}
+        return {"findings": retrievalResult}

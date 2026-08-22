@@ -1,4 +1,4 @@
-from src.agent.models import AgentState, Draft
+from src.agent.state import AgentState, Draft
 from src.security.security_guard import run_security_guard
 from src.agent.llm import get_llm
 
@@ -7,7 +7,7 @@ def security_guard(state: AgentState):
     securityGuardResult = run_security_guard(state['findings'], llm)
     if securityGuardResult.blocked:
         print(f"\U0001F6AB Security Guard -> Blocked due to: {securityGuardResult.block_reason}")
-        return "Blocked"
+        return {"security_status": "Blocked"}
     else:
         print(f"\U0001F6E1 Security Guard -> Passed")
-        return "Approved"
+        return {"security_status": "Approved"}

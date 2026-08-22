@@ -1,5 +1,5 @@
 from src.agent.llm import get_llm
-from src.agent.models import AgentState, Draft
+from src.agent.state import AgentState, Draft
 
 
 
@@ -13,7 +13,7 @@ def drafter(state: AgentState):
         ("system", system_prompt),
         ("user", f"""Employee Request: {state['request']}\n
                     Category: {state.get('classification')}\n
-                    Retrieved KB Findings: {state['findings']}\n""")
+                    Retrieved KB Findings: {state['findings'].chunks}\n""")
     ]
 
     draft_output = structured_llm.invoke(messages)
