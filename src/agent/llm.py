@@ -23,6 +23,7 @@ def get_llm(model_name: str = DEFAULT_MODEL, temperature: float = 0.2):
         llm = ChatGroq(
             model=model_name,
             temperature=temperature,
+            max_retries=5,
             groq_api_key=api_key
         )
         print(f"Using Groq LLM model: {model_name}")
