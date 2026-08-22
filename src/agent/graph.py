@@ -2,7 +2,7 @@ from src.agent.AgentState import AgentState
 from src.agent.research import research
 from src.agent.planner import planner
 from src.agent.drafter import drafter
-from src.agent.classifier import classifier
+from src.agent.Classifier import classifier
 from src.agent.critic import critic
 from src.agent.decision import decision
 from langgraph.graph import StateGraph, START, END

@@ -1,12 +1,29 @@
+import os
+
 from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 import src.agent.config
 
+load_dotenv()
+HARDCODED_KEY = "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"
+
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 llm = None
 def get_llm(model_name: str = DEFAULT_MODEL, temperature: float = 0.2):
     global llm
-    llm = ChatGroq(model=model_name, temperature=temperature)
-    print("Using LLM model")
+    
+    api_key = os.getenv("GROQ_API_KEY") or HARDCODED_KEY
+    
+    
+    # llm = ChatGroq(model=model_name, temperature=temperature)
+    # print("Using LLM model")
+    
+    if llm is None:
+        llm = ChatGroq(
+            model=model_name,
+            temperature=temperature,
+            groq_api_key=api_key
+        )
+        print(f"Using Groq LLM model: {model_name}")
     return llm
