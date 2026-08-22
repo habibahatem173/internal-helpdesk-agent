@@ -24,7 +24,7 @@ def drafter(state: AgentState):
         # Fallback draft if the model refuses or fails tool call
         draft_output = Draft(
             subject="Request Update - Unable to Process",
-            recipient=state.get("user_email", ""),
+            recipient="unknown",
             body="We were unable to automatically process your request. An agent will review it shortly.",
             # confidence=0.0
         )
