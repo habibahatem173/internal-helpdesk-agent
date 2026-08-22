@@ -16,9 +16,9 @@ def build_graph():
                     ("critic", critic)]:
         builder.add_node(name, fn)
 
-    builder.add_edge(START, "planner")
-    builder.add_edge("planner", "classifier")
-    builder.add_edge("classifier", "research")
+    builder.add_edge(START, "classifier")
+    builder.add_edge("classifier", "planner")
+    builder.add_edge("planner", "research")
     builder.add_edge("research", "security_guard")
     builder.add_edge("security_guard", "drafter")
     builder.add_edge("drafter", "critic")

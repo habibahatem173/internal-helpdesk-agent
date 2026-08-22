@@ -11,6 +11,7 @@ class Draft(BaseModel):
 
 class AgentState(TypedDict):
         request: str
+        search_query: str
         iteration: int
         classification: str
         draft: Draft
@@ -20,5 +21,5 @@ class AgentState(TypedDict):
         findings: List[RetrievalResult]
         security_status: str
         decision_flag: bool
-        # critique: List[str]          # <-- gaps from the last Critic pass; feeds back into Planner
+        critique: List[str]
         # report: Dict       ######     # <-- final validated Pydantic model (as dict)
