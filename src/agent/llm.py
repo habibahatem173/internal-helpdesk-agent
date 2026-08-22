@@ -6,7 +6,7 @@ from langchain_groq import ChatGroq
 import src.agent.config
 
 load_dotenv()
-HARDCODED_KEY = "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"
+HARDCODED_KEY = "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"
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 llm = None

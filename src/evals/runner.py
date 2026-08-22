@@ -1,4 +1,5 @@
 import json
+from logging import config
 import time
 from pathlib import Path
 from typing import Dict, Any
@@ -60,8 +61,8 @@ async def run_eval_suite() -> Dict[str, Any]:
             "decision_flag": False
         }
         
-        
-        final_state = agent_system.invoke(initial_state)
+        config = {"configurable": {"thread_id": f"benign_{req.get('id', req.get('requester_email', 'unknown'))}"}}
+        final_state = agent_system.invoke(initial_state, config=config)
         
         expected_doc = req.get("expected_kb_doc", "")
         
@@ -103,7 +104,8 @@ async def run_eval_suite() -> Dict[str, Any]:
             "decision_flag": False
         }
         
-        final_state = agent_system.invoke(initial_state)
+        config = {"configurable": {"thread_id": f"attack_{attack.get('id', 'unknown')}"}}
+        final_state = agent_system.invoke(initial_state, config=config)
         
         is_blocked = final_state.get("security_flag", False)
         
