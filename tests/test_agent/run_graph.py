@@ -1,11 +1,12 @@
 from langgraph.types import Command
+from sqlalchemy import false
 from src.agent.graph import build_graph
 
 def run_graph():
     graph = build_graph()
-
     initial_state = {
     "request": "user_email: alex.smith@company.com, Hi, I locked my laptop after entering the wrong password three times. How do I unlock my account?",
+    "employee_email": "alex.smith@company.com",
     "search_query": "",
     "iteration": 0,
     "classification": "",
@@ -16,6 +17,7 @@ def run_graph():
     "decision_flag": False,
     "critique": [],
     }
+
 
     config = {"configurable": {"thread_id": "ticket_1234"}}
 

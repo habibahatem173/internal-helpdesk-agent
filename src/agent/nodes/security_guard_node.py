@@ -7,8 +7,11 @@ def security_guard(state: AgentState):
 
     if state["iteration"] <= 1:
         securityGuardResult = run_security_guard(state['findings'], llm)
-    
-    if securityGuardResult.blocked:
+
+    if securityGuardResult.blocked == None:
+        securityGuardResult.blocked = False
+
+    if securityGuardResult.blocked == True:
         print(f"\U0001F6AB Security Guard -> Blocked due to: {securityGuardResult.block_reason}")
         return {"security_status": "Blocked"}
     else:

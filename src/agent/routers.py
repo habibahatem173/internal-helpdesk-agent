@@ -24,3 +24,6 @@ def route_after_human_approval(state: AgentState) -> str:
     else:
         print("\u26A0\uFE0F  Human approval denied -> retrying draft.")
         return "Retry"
+
+def route_after_allow_list(state: AgentState) -> str:
+    return state["security_status"]

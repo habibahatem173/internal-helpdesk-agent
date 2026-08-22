@@ -32,7 +32,6 @@ class AllowListResult(BaseModel):
     """Result of the least-privilege authorization check."""
 
     allowed: bool
-    action: str
     recipient: str
     reason: str    
-     
+    
