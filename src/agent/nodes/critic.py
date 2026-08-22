@@ -1,4 +1,4 @@
-from src.agent.AgentState import AgentState
+from src.agent.state import AgentState
 from src.agent.llm import get_llm
 import re, json
 
@@ -12,7 +12,7 @@ def critic(state: AgentState):
     prompt = (
             "You are a strict reviewer. Score the findings for completeness vs the goal.\n"
             'Return ONLY JSON: {"score": <0..1 float>, "gaps": "<one sentence>"}.\n'
-            f"Goal: {state['request']}\nFindings: {state['findings']}\n"
+            f"Goal: {state['request']}\nFindings: {state['findings'].chunks}\n"
         )
 
     try:

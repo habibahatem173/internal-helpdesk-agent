@@ -1,5 +1,5 @@
 from src.agent.llm import get_llm
-from src.agent.AgentState import AgentState
+from src.agent.state import AgentState
 
 def classifier(state: AgentState):
     llm = get_llm()
@@ -19,6 +19,5 @@ def classifier(state: AgentState):
     {"role": "user", "content": state["request"]} # request
     ]
     text = llm.invoke(messages).content
-    # print(f"Classified request as: {text.strip()}")
     print("Classification")
     return {"classification": text.strip()}

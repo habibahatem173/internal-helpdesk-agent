@@ -1,5 +1,5 @@
 from typing import TypedDict, List
-from src.rag.models import RetrievedChunk
+from src.rag.models import RetrievalResult
 from pydantic import BaseModel, Field
 
 class Draft(BaseModel):
@@ -10,15 +10,16 @@ class Draft(BaseModel):
 
 
 class AgentState(TypedDict):
-    request: str
-    iteration: int
-    classification: str
-    draft: Draft
-    # completed_tasks: List[str]
-    # sources: List[str] #######
-    quality_score: float
-    findings: List[RetrievedChunk]
-    security_flag: bool
-    decision_flag: bool
-    # critique: List[str]          # <-- gaps from the last Critic pass; feeds back into Planner
-    # report: Dict       ######     # <-- final validated Pydantic model (as dict)
+        request: str
+        search_query: str
+        iteration: int
+        classification: str
+        draft: Draft
+        # completed_tasks: List[str]
+        # sources: List[str] #######
+        quality_score: float
+        findings: List[RetrievalResult]
+        security_status: str
+        decision_flag: bool
+        critique: List[str]
+        # report: Dict       ######     # <-- final validated Pydantic model (as dict)

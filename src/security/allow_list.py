@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from src.agent.drafter import Draft
+from src.agent.nodes.drafter import Draft
 from src.security.models import AllowListResult
 
 
