@@ -4,15 +4,17 @@ from src.agent.nodes.planner import planner
 from src.agent.nodes.drafter import drafter
 from src.agent.nodes.classifier import classifier
 from src.agent.nodes.critic import critic
-from src.agent.routers import decision, route_after_security_guard
+from src.agent.routers import decision, route_after_security_guard, route_after_human_approval
 from src.agent.nodes.security_guard_node import security_guard
+from src.agent.nodes.human_approval import human_approval
 from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
 
 def build_graph():
     builder = StateGraph(AgentState)
     for name, fn in [("planner", planner), ("classifier", classifier),
                     ("research", research),("security_guard", security_guard),
-                    ("drafter", drafter), 
+                    ("drafter", drafter), ("human_approval", human_approval),
                     ("critic", critic)]:
         builder.add_node(name, fn)
 
@@ -20,32 +22,35 @@ def build_graph():
     builder.add_edge("classifier", "planner")
     builder.add_edge("planner", "research")
     builder.add_edge("research", "security_guard")
-    builder.add_edge("security_guard", "drafter")
+    builder.add_conditional_edges("security_guard", route_after_security_guard, {"Blocked": END, "Approved": "drafter"}) 
     builder.add_edge("drafter", "critic")
-    builder.add_edge("critic", END) ##########
-    # builder.add_edge("decision", "------")
+    builder.add_conditional_edges("critic", decision, {"Retry": "planner", "Approved": "human_approval"}) #######
+    builder.add_conditional_edges("human_approval", route_after_human_approval, {"Retry": "planner", "Approved": END}) #######
     # builder.add_edge("-------", "------")
     # builder.add_edge("--------", END)
     
-    builder.add_conditional_edges("critic", decision, {"Retry": "planner", "Approved": END}) #######
-    builder.add_conditional_edges("security_guard", route_after_security_guard, {"Blocked": END, "Approved": "drafter"}) 
-
-    system = builder.compile()
+    checkpointer = MemorySaver()
+    system = builder.compile(checkpointer=checkpointer)
     print("Graph compiled \u2713")
     return system
 
 
-system = build_graph()
 
-initial_state = {
-"request": "user_email: alex.smith@company.com, Hi, I locked my laptop after entering the wrong password three times. How do I unlock my account?",
-"iteration": 0,
-"classification": "",
-"draft": {},
-"quality_score": 0.0,
-"findings": "",
-"security_status": "Pending",
-"decision_flag": False
-}
+# graph = build_graph()
 
-final = system.invoke(initial_state)
+# initial_state = {
+# "request": "user_email: alex.smith@company.com, Hi, I locked my laptop after entering the wrong password three times. How do I unlock my account?",
+# "search_query": "",
+# "iteration": 0,
+# "classification": "",
+# "draft": {},
+# "quality_score": 0.0,
+# "findings": [],
+# "security_status": "Pending",
+# "decision_flag": False,
+# "critique": [],
+# }
+
+# graph.invoke(initial_state)
+
+

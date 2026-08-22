@@ -6,7 +6,7 @@ def human_approval(state: AgentState):
     human_response = interrupt(state['draft'])
 
     # 3. Resume execution using data returned from the human
-    decision = human_response.get("approved", False)
+    decision = human_response.get("approved")
     
     return {
         "decision_flag": decision,

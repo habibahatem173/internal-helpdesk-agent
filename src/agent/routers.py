@@ -16,3 +16,11 @@ def decision(state: AgentState):
 
 def route_after_security_guard(state: AgentState) -> str:
     return state["security_status"] 
+
+def route_after_human_approval(state: AgentState) -> str:
+    if state["decision_flag"]:
+        print("\u2705  Human approval granted -> approving draft.")
+        return "Approved"
+    else:
+        print("\u26A0\uFE0F  Human approval denied -> retrying draft.")
+        return "Retry"
