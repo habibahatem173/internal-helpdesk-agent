@@ -1,4 +1,4 @@
-from langsmith import BadRequestError
+from groq import BadRequestError
 
 from src.agent.llm import get_llm
 from src.agent.state import AgentState, Draft
