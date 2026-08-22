@@ -5,8 +5,14 @@ from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 import src.agent.config
 
+from langchain_core.globals import set_llm_cache
+from langchain_community.cache import SQLiteCache
+
+# تخزين الإجابات في قاعدة بيانات محلياً
+set_llm_cache(SQLiteCache(database_path=".langchain.db"))
+
 load_dotenv()
-HARDCODED_KEY = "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"
+HARDCODED_KEY = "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"
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 llm = None
