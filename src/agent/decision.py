@@ -1,4 +1,4 @@
-from src.agent.AgentState import AgentState
+from src.agent.models import AgentState
 
 
 THRESHOLD, MAX_ITERS = 0.8, 3

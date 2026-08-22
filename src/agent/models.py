@@ -10,15 +10,15 @@ class Draft(BaseModel):
 
 
 class AgentState(TypedDict):
-    request: str
-    iteration: int
-    classification: str
-    draft: Draft
-    # completed_tasks: List[str]
-    # sources: List[str] #######
-    quality_score: float
-    findings: List[RetrievedChunk]
-    security_flag: bool
-    decision_flag: bool
-    # critique: List[str]          # <-- gaps from the last Critic pass; feeds back into Planner
-    # report: Dict       ######     # <-- final validated Pydantic model (as dict)
+        request: str
+        iteration: int
+        classification: str
+        draft: Draft
+        # completed_tasks: List[str]
+        # sources: List[str] #######
+        quality_score: float
+        findings: List[RetrievedChunk]
+        security_flag: bool
+        decision_flag: bool
+        # critique: List[str]          # <-- gaps from the last Critic pass; feeds back into Planner
+        # report: Dict       ######     # <-- final validated Pydantic model (as dict)
