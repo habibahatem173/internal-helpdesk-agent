@@ -11,6 +11,7 @@ class Draft(BaseModel):
 
 class AgentState(TypedDict):
         request: str
+        employee_email: str
         search_query: str
         iteration: int
         classification: str

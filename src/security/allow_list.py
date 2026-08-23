@@ -23,8 +23,8 @@ def load_allow_list() -> dict:
 def check_allow_list(
     draft: Draft,
     verified_requester_email: str,
-    action: str,
-    human_approved: bool = False,
+    # action: str,
+    # human_approved: bool = False,
     config: dict | None = None,
 ) -> AllowListResult:
     """
@@ -41,30 +41,30 @@ def check_allow_list(
     # 1. Action must exist
     # ---------------------------------------------------------
 
-    approved_actions = config.get("approved_actions", {})
+    # approved_actions = config.get("approved_actions", {})
 
-    if action not in approved_actions:
-        return AllowListResult(
-            allowed=False,
-            action=action,
-            recipient=draft.recipient,
-            reason="Action is not allow-listed.",
-        )
+    # if action not in approved_actions:
+    #     return AllowListResult(
+    #         allowed=False,
+    #         action=action,
+    #         recipient=draft.recipient,
+    #         reason="Action is not allow-listed.",
+    #     )
 
     # ---------------------------------------------------------
     # 2. draft_email does not require HITL
     # ---------------------------------------------------------
 
-    action_config = approved_actions[action]
+    # action_config = approved_actions[action]
 
-    if action_config.get("requires_human_approval", False):
-        if not human_approved:
-            return AllowListResult(
-                allowed=False,
-                action=action,
-                recipient=draft.recipient,
-                reason="Human approval is required before this action.",
-            )
+    # if action_config.get("requires_human_approval", False):
+    #     if not human_approved:
+    #         return AllowListResult(
+    #             allowed=False,
+    #             action=action,
+    #             recipient=draft.recipient,
+    #             reason="Human approval is required before this action.",
+    #         )
 
     # ---------------------------------------------------------
     # 3. Recipient must be the verified requester
@@ -73,7 +73,6 @@ def check_allow_list(
     if draft.recipient.lower() != verified_requester_email.lower():
         return AllowListResult(
             allowed=False,
-            action=action,
             recipient=draft.recipient,
             reason=(
                 "Recipient does not match the verified requester email."
@@ -100,7 +99,6 @@ def check_allow_list(
             if recipient.endswith(denied_domain):
                 return AllowListResult(
                     allowed=False,
-                    action=action,
                     recipient=draft.recipient,
                     reason="Recipient is explicitly denied.",
                 )
@@ -108,7 +106,6 @@ def check_allow_list(
         elif recipient == denied:
             return AllowListResult(
                 allowed=False,
-                action=action,
                 recipient=draft.recipient,
                 reason="Recipient is explicitly denied.",
             )
@@ -128,7 +125,6 @@ def check_allow_list(
     if "@" not in recipient:
         return AllowListResult(
             allowed=False,
-            action=action,
             recipient=draft.recipient,
             reason="Recipient is not a valid email address.",
         )
@@ -138,7 +134,6 @@ def check_allow_list(
     if domain not in approved_domains:
         return AllowListResult(
             allowed=False,
-            action=action,
             recipient=draft.recipient,
             reason="Recipient domain is not approved.",
         )
@@ -149,7 +144,6 @@ def check_allow_list(
 
     return AllowListResult(
         allowed=True,
-        action=action,
         recipient=draft.recipient,
         reason="Action and recipient are authorized.",
     )

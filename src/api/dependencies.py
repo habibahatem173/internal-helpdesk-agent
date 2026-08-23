@@ -3,13 +3,14 @@ from datetime import datetime, timezone
 from src.api.schemas import PendingDraftItem, EmailDraft
 
 """# استدعاء الـ LangGraph Compiled Graph الخاص بزميلك"""
-from src.agent.graph import app_graph
+
 
 
 async def fetch_pending_drafts_from_langgraph() -> List[PendingDraftItem]:
     pending_items = []
+    from src.agent.graph import graph
     
-    all_states = app_graph.checkpointer.list(config=None)
+    all_states = graph.checkpointer.list(config=None)
     seen_threads = set()
     
     for checkpoint in all_states:
@@ -20,7 +21,7 @@ async def fetch_pending_drafts_from_langgraph() -> List[PendingDraftItem]:
         seen_threads.add(thread_id)
         
         config = {"configurable": {"thread_id": thread_id}}
-        state_snapshot = app_graph.get_state(config)
+        state_snapshot = graph.get_state(config)
 
         
         if state_snapshot.next:
