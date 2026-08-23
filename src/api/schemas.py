@@ -30,6 +30,7 @@ class PendingDraftItem(BaseModel):
     created_at: datetime
     user_email: EmailStr
     draft: EmailDraft
+    status:str ="pending_approval"
     security_flag: Optional[bool] = False
     
     
