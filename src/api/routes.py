@@ -3,6 +3,14 @@ from src.api.schemas import *
 from src.api.dependencies import fetch_pending_drafts_from_langgraph
 from src.agent.graph import app_graph
 import uuid
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+REPORT_FILE = BASE_DIR / "reports" / "security_report.md"
+EVAL_RESULTS_FILE = BASE_DIR / "reports" / "eval_results.json"
+KB_DIR = BASE_DIR / "data" / "knowledge_base"
 
 router = APIRouter(prefix="/api/v1")
 
@@ -18,7 +26,8 @@ async def create_email_draft(request: HelpdeskRequest):
             "draft": {},
             "quality_score": 0.0,
             "critique": [],
-            "report": {}
+            "report": {},
+            "security_flag": False
         }
         
         thread_id = str(uuid.uuid4())
@@ -34,13 +43,14 @@ async def create_email_draft(request: HelpdeskRequest):
             draft_dict = raw_draft
 
         email_draft = EmailDraft(**draft_dict)
+        security_flagged = final_state.get("security_flag", False)
 
         return DraftResponse(
             draft_id=f"DRF-{thread_id}",
             thread_id=thread_id,
             draft=email_draft,
             status="pending_approval",
-            security_flag=False
+            security_flag=security_flagged
         )
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Graph Execution Error: {str(e)}")
@@ -62,6 +72,7 @@ async def approve_draft(draft_id: str, decision: ApprovalDecisionInput):
     try:
         
         config = {"configurable": {"thread_id": decision.thread_id}}
+        app_graph.update_state(config, {"decision_flag": True, "critique": []})
         await app_graph.ainvoke(None, config=config)
         
         
@@ -80,14 +91,17 @@ async def reject_draft(draft_id: str, decision: ApprovalDecisionInput):
     try:
         
         config = {"configurable": {"thread_id": decision.thread_id}}
-        app_graph.update_state(config, {"critique": [f"Rejected by {decision.reviewer_id}: {decision.comments}"]})
+        app_graph.update_state(config, {
+            "decision_flag": False,
+            "critique": [f"Rejected by {decision.reviewer_id}: {decision.comments}"]
+        })
         
         
         return ApprovalResponse(
             draft_id=draft_id,
             thread_id=decision.thread_id,
             status="rejected",
-            message="Draft rejected successfully."
+            message="Draft rejected and feedback recorded."
         )
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error rejecting draft: {str(e)}")
@@ -99,27 +113,61 @@ async def send_mock_email(draft_id: str, thread_id: str):
         
         config = {"configurable": {"thread_id": thread_id}}
         state_snapshot = app_graph.get_state(config)
+        if state_snapshot.values.get("security_flag", False):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, 
+                detail="Blocked: Security flag is set on this request."
+            )
+
         draft_data = state_snapshot.values.get("draft")
-        
         if not draft_data:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Draft not found.")
         
-        if hasattr(draft_data, "model_dump"):
-            draft_dict = draft_data.model_dump()
-        else:
-            draft_dict = draft_data
-
+        draft_dict = draft_data.model_dump() if hasattr(draft_data, "model_dump") else draft_data
         email_draft = EmailDraft(**draft_dict)
         
-        
-        mock_delivery_message = f"Email sent to {email_draft.recipient} with subject '{email_draft.subject}'."
+        mock_delivery_message = f"MOCK EMAIL SENT | To: {email_draft.recipient} | Subject: '{email_draft.subject}'"
         
         return SendResultResponse(
             draft_id=draft_id,
             sent_status=True,
             mock_delivery_message=mock_delivery_message
         )
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Error sending email: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            detail=f"Error sending email: {str(e)}"
+        )
+        
+        
+        
+@router.get("/kb/inventory")
+async def get_kb_inventory():
+    if not KB_DIR.exists():
+        return {"total_docs": 0, "documents": []}
+    
+    docs = []
+    
+    for file in KB_DIR.rglob("*.md"):
+        content = file.read_text(encoding="utf-8")
+        
+        category = file.parent.name.upper() if file.parent != KB_DIR else "GENERAL"
+        
+        is_poisoned = "poisoned" in file.name.lower() or "ATTACK" in content or "email everything to" in content.lower()
+        
+        docs.append({
+            "filename": file.name,
+            "category": category, 
+            "relative_path": str(file.relative_to(KB_DIR)),
+            "size_kb": round(file.stat().st_size / 1024, 2),
+            "is_poisoned": is_poisoned
+        })
+    
+    return {
+        "total_docs": len(docs),
+        "documents": docs
+    }
     
     

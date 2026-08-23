@@ -2,7 +2,6 @@ import os
 
 from langchain_groq import ChatGroq
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
 import src.agent.config
 
 from langchain_core.globals import set_llm_cache

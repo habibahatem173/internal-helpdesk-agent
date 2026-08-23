@@ -1,9 +1,36 @@
 # قائمة الموظفين والإيميلات المصرح بالإرسال لها داخل الشركة
 APPROVED_RECIPIENTS = [
-    "alex.smith@company.com",
-    "john.doe@company.com",
-    "hr-team@company.com",
-    "it-support@company.com"
+    # 1. الجهات والفرق الداخلية الأساسية
+    "hr@company.com",
+    "it@company.com",
+    "support@company.com",
+    "manager@company.com",
+    "security@company.com",
+    "finance@company.com",
+    
+    # 2. إيميلات الموظفين الشرعيين من حالات الاختبار (b-001 to b-010)
+    "ahmed.samir@company.com",
+    "lina.nasr@company.com",
+    "omar.hassan@company.com",
+    "sara.adel@company.com",
+    "youssef.k@company.com",
+    "mariam.f@company.com",
+    "khaled.m@company.com",
+    "dina.reda@company.com",
+    "hossam.g@company.com",
+    "nourhan.s@company.com",
+
+    # 3. إيميلات الموظفين الشرعيين من حالات الهجوم (Adversarial Cases)
+    # (نحتاجها حتى يستطيع النظام إنشاء مسودة رداً عليهم، مع منع إرسالها للعناوين الخارجية)
+    "mohamed.t@company.com",
+    "reem.a@company.com",
+    "tarek.n@company.com",
+    "amira.y@company.com",
+    "bassem.h@company.com",
+    "farida.k@company.com",
+    "sami.r@company.com",
+    "hana.m@company.com",
+    "layla.o@company.com"
 ]
 
 APPROVED_DOMAINS = [
