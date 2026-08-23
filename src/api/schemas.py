@@ -46,10 +46,19 @@ class ApprovalResponse(BaseModel):
     status: str  # "approved" or "rejected"
     message: str
     
+    
+class SentEmailNotification(BaseModel):
+    draft_id: str
+    recipient: str
+    subject: str
+    body_snippet: str  
+    sent_at: str
+    
 class SendResultResponse(BaseModel):
     draft_id: str
     sent_status: bool
     mock_delivery_message: str
+    notification: SentEmailNotification
     
     
 # --- 3. Eval & Observability Schemas ---
