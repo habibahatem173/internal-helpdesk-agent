@@ -2,7 +2,7 @@ from src.rag.retriever import retrieve
 from src.agent.state import AgentState
 
 def research(state: AgentState):
-        retrievalResult = retrieve(state['search_query'], 3)
+        retrievalResult = retrieve(state['search_query'], state['classification'], 3)
         print(f"\U0001F50D Research")
         print(f"Retrieved documents: {len(retrievalResult.chunks)}")
         

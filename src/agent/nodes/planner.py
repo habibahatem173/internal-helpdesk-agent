@@ -12,7 +12,6 @@ def planner(state: AgentState):
     )
 
     user_content = (
-        f"Domain Category: {state.get('classification')}\n"
         f"Employee Request: {state['request']}"
     )
 
