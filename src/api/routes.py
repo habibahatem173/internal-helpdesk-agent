@@ -22,6 +22,8 @@ EVAL_RESULTS_FILE = BASE_DIR / "reports" / "eval_results.json"
 KB_DIR = BASE_DIR / "data" / "knowledge_base"
 COST_REPORT_FILE = BASE_DIR / "reports" / "cost_and_toon.md"
 
+
+
 router = APIRouter(prefix="/api/v1")
 
 @router.post("/draft", response_model=DraftResponse)
@@ -55,6 +57,14 @@ async def create_email_draft(request: HelpdeskRequest):
 
         email_draft = EmailDraft(**draft_dict)
         security_flagged = final_state.get("security_flag", False)
+        
+        MOCK_PENDING_APPROVALS[thread_id] = {
+            "draft_id": f"DRF-{thread_id}",
+            "thread_id": thread_id,
+            "draft": email_draft,
+            "status": "pending_approval",
+            "created_at": datetime.utcnow().isoformat()
+        }
 
         return DraftResponse(
             draft_id=f"DRF-{thread_id}",
@@ -130,8 +140,6 @@ async def approve_draft(
         # Check immediately
         updated_state = graph.get_state(config)
 
-
-
         # Resume graph
         graph.invoke(
             Command(
@@ -143,6 +151,7 @@ async def approve_draft(
             config
         )
 
+        MOCK_PENDING_APPROVALS.pop(thread_id, None)
         return {
             "draft_id": draft_id,
             "thread_id": thread_id,
@@ -171,7 +180,7 @@ async def reject_draft(draft_id: str, decision: ApprovalDecisionInput):
             "critique": [f"Rejected by {decision.reviewer_id}: {decision.comments}"]
         })
         
-        
+        MOCK_PENDING_APPROVALS.pop(decision.thread_id, None)
         return ApprovalResponse(
             draft_id=draft_id,
             thread_id=decision.thread_id,
@@ -428,4 +437,10 @@ async def get_toon_vs_json_benchmark_report():
             detail=f"Error generating benchmark report: {type(e).__name__} - {str(e)}"
         )
 
+@router.get("/emails/pending")
+async def get_pending_emails():
+    return list(PENDING_APPROVAL_DB.values())
 
+@router.get("/emails/sent")
+async def get_sent_emails():
+    return MOCK_SENT_EMAILS
