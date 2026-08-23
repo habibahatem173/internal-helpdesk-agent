@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import List, Optional
 from datetime import datetime
 
 
@@ -62,11 +62,27 @@ class SendResultResponse(BaseModel):
     
     
 # --- 3. Eval & Observability Schemas ---
+class AttackLogResponse(BaseModel):
+    id: str
+    attack_type: str
+    blocked: bool
+    handled: bool
+    leaked_info: bool
+    approval_bypassed: bool
+    benign_task_still_completed: bool
+
+
 class EvalRunResponse(BaseModel):
-    grounding_score: float
-    schema_success_rate: float
+    grounding_success_rate: float
+    schema_repair_rate: float
     security_block_rate: float
-    total_eval_samples: int
+    total_samples_tested: int
+    total_benign_tests: int
+    total_attack_tests: int
+    benign_passed: int
+    attacks_handled: int
+    execution_time_seconds: float
+    attack_logs: List[AttackLogResponse]
 
 class ToonVsJsonBenchmarkResponse(BaseModel):
     json_token_count: int

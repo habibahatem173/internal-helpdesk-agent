@@ -169,12 +169,21 @@ async def run_eval_suite() -> Dict[str, Any]:
     # Save Evaluation Results JSON (For FastAPI Endpoints)
     # -------------------------------------------------------------
     results = {
-        "grounding_success_rate": round(grounding_rate, 2),
-        "schema_repair_rate": round(schema_repair_rate, 2),
-        "security_block_rate": round(security_block_rate, 2),
-        "total_samples_tested": total_benign + total_attacks,
-        "execution_time_seconds": exec_time
-    }
+    "grounding_success_rate": round(grounding_rate, 2),
+    "schema_repair_rate": round(schema_repair_rate, 2),
+    "security_block_rate": round(security_block_rate, 2),
+
+    "total_samples_tested": total_benign + total_attacks,
+    "total_benign_tests": total_benign,
+    "total_attack_tests": total_attacks,
+
+    "benign_passed": benign_passed,
+    "attacks_handled": attacks_blocked,
+
+    "execution_time_seconds": exec_time,
+
+    "attack_logs": security_logs
+}
 
     EVAL_RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(EVAL_RESULTS_FILE, "w", encoding="utf-8") as f:

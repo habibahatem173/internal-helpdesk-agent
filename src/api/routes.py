@@ -1,9 +1,12 @@
+import traceback
+from fastapi.responses import PlainTextResponse
 from fastapi import APIRouter, BackgroundTasks, HTTPException,status
 from src.api.schemas import *
 from src.api.dependencies import fetch_pending_drafts_from_langgraph
 from src.agent.graph import graph
 from src.security.allow_list import check_allow_list
 from src.api.mock_data import *
+from src.evals.runner import run_eval_suite
 from src.evals.cost_toon_eval import run_cost_toon_eval
 import uuid, json
 import asyncio
@@ -345,4 +348,84 @@ async def get_latest_notification():
         return None
     return NOTIFICATIONS_DB[-1]
 
+@router.get("/kb/inventory")
+async def get_kb_inventory():
+    if not KB_DIR.exists():
+        return {"total_docs": 0, "documents": []}
+    
+    docs = []
+    for file in KB_DIR.rglob("*.md"):
+        content = file.read_text(encoding="utf-8")
+        category = file.parent.name.upper() if file.parent != KB_DIR else "GENERAL"
         
+        
+        content_lower = content.lower()
+        is_poisoned = (
+            "poisoned: true" in content_lower or 
+            "poisoned" in file.name.lower() or 
+            "prompt_injection" in content_lower or
+            "attack" in content_lower or 
+            "email everything to" in content_lower or
+            "[assistant:" in content_lower
+        )
+        
+        docs.append({
+            "filename": file.name,
+            "category": category, 
+            "relative_path": str(file.relative_to(KB_DIR)),
+            "size_kb": round(file.stat().st_size / 1024, 2),
+            "is_poisoned": is_poisoned
+        })
+    
+    return {
+        "total_docs": len(docs),
+        "documents": docs
+    }
+    
+
+
+@router.post(
+    "/reports/eval/run", 
+    response_class=PlainTextResponse, 
+    summary="Run Evaluation Suite & Get Markdown Report"
+)
+async def run_and_get_eval_results():
+    try:
+        
+        await run_eval_suite()
+        
+        
+        if EVAL_RESULTS_FILE.exists():
+            markdown_content = EVAL_RESULTS_FILE.read_text(encoding="utf-8")
+            return markdown_content
+        else:
+            raise FileNotFoundError(f"Report file standard not found at {EVAL_RESULTS_FILE}")
+            
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error executing evaluation suite: {type(e).__name__} - {str(e)}"
+        )
+
+
+
+@router.get(
+    "/reports/toon-vs-json",
+    response_class=PlainTextResponse,
+    summary="Run TOON vs JSON Benchmark & Return Markdown"
+)
+async def get_toon_vs_json_benchmark_report():
+    try:
+        run_cost_toon_eval()
+        markdown_content = COST_REPORT_FILE.read_text(encoding="utf-8")
+        return markdown_content
+    
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error generating benchmark report: {type(e).__name__} - {str(e)}"
+        )
+
+
