@@ -30,8 +30,8 @@ MOCK_INCOMING_REQUESTS = [
 ]
 
 
-MOCK_PENDING_APPROVALS = [
-    {
+MOCK_PENDING_APPROVALS = {
+    "req-001": {
         "draft_id": "draft-101",
         "thread_id": "req-001",
         "recipient": "alex.smith@company.com",
@@ -40,7 +40,7 @@ MOCK_PENDING_APPROVALS = [
         "confidence": 0.95,
         "security_passed": True
     }
-]
+}
 
 
 MOCK_SENT_EMAILS = [
