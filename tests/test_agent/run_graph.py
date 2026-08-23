@@ -16,6 +16,7 @@ def run_graph():
     "security_status": "Pending",
     "decision_flag": False,
     "critique": [],
+    "send_status": False
     }
 
 
