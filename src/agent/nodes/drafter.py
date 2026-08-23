@@ -39,14 +39,14 @@ support@company.com"""
             subject="Request Update - Unable to Process",
             recipient="unknown",
             body="We were unable to automatically process your request. An agent will review it shortly.",
-            # confidence=0.0
+            confidence=0.0
         )
 
     print(f"""\U0001F4DD Draft\n
 Subject: {draft_output.subject}\n
 Recipient: {draft_output.recipient}\n
-Body: {draft_output.body}\n""")
-    # score: {draft_output.confidence}\n""")
+Body: {draft_output.body}\n
+score: {draft_output.confidence}\n""")
 
     return {"draft": draft_output}
 
