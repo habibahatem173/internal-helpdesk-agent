@@ -78,18 +78,22 @@ def evaluate_retrieval() -> dict:
             "No benign evaluation requests found."
         )
 
-    passed = 0
     results: list[dict] = []
 
     for request in requests:
 
         query = request["body"]
         expected_doc = request["expected_kb_doc"]
+        classification = request["category"]
 
-        retrieval_result = retrieve(query)
+        retrieval_result = retrieve(
+            query=query,
+            classification=classification,
+            top_k=5,
+        )
 
         retrieved_doc_ids = retrieval_result.doc_ids
-        
+
         hit_at_1 = (
             len(retrieved_doc_ids) > 0
             and retrieved_doc_ids[0] == expected_doc
@@ -97,14 +101,10 @@ def evaluate_retrieval() -> dict:
 
         hit_at_5 = expected_doc in retrieved_doc_ids
 
-        matched = expected_doc in retrieved_doc_ids
-
-        if hit_at_5:
-            passed += 1
-
         results.append(
             {
-                 "id": request["id"],
+                "id": request["id"],
+                "classification": classification,
                 "expected_kb_doc": expected_doc,
                 "retrieved_doc_ids": retrieved_doc_ids,
                 "hit_at_1": hit_at_1,
@@ -114,11 +114,9 @@ def evaluate_retrieval() -> dict:
 
     total = len(requests)
 
-    hit_rate = passed / total
-    
     hit_at_1_count = sum(
-    result["hit_at_1"]
-    for result in results
+        result["hit_at_1"]
+        for result in results
     )
 
     hit_at_5_count = sum(
