@@ -49,6 +49,7 @@ async def create_email_draft(request: HelpdeskRequest):
         final_state = await graph.ainvoke(initial_state, config=config)
         
         
+        
         raw_draft = final_state.get("draft")
         if hasattr(raw_draft, "model_dump"):
             draft_dict = raw_draft.model_dump()
@@ -73,9 +74,13 @@ async def create_email_draft(request: HelpdeskRequest):
             status="pending_approval",
             security_flag=security_flagged
         )
+        
+        
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Graph Execution Error: {str(e)}")
-    
+        raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail=f"Graph Execution Error: {type(e).__name__}: {str(e)}"
+    )
 
 
 @router.get("/draft/pending", response_model=list[DraftResponse])
@@ -137,8 +142,17 @@ async def approve_draft(
             }
         )
 
-        # Check immediately
+
         updated_state = graph.get_state(config)
+
+        print("\n========== AFTER APPROVAL UPDATE ==========")
+        print("HUMAN APPROVED:", updated_state.values.get("human_approved"))
+        print("STATUS:", updated_state.values.get("status"))
+        print("REVIEWER:", updated_state.values.get("reviewer_id"))
+        print("===========================================\n")
+
+        # Check immediately
+        
 
         # Resume graph
         graph.invoke(
@@ -161,7 +175,8 @@ async def approve_draft(
         }
 
     except Exception as e:
-
+        traceback.print_exc()
+        
         raise HTTPException(
             status_code=500,
             detail=f"Approval execution failed: {str(e)}"
@@ -439,7 +454,7 @@ async def get_toon_vs_json_benchmark_report():
 
 @router.get("/emails/pending")
 async def get_pending_emails():
-    return list(PENDING_APPROVAL_DB.values())
+    return list(MOCK_PENDING_APPROVALS.values())
 
 @router.get("/emails/sent")
 async def get_sent_emails():
