@@ -1,4 +1,4 @@
-from typing import TypedDict, List
+from typing import Optional, TypedDict, List
 from src.rag.models import RetrievalResult
 from pydantic import BaseModel, Field
 
@@ -17,7 +17,7 @@ class Draft(BaseModel):
         # confidence: float = Field(description="A score between 0.0 and 1.0 indicating how confident you are that the retrieved context fully answers the request.")
 
 
-class AgentState(TypedDict):
+class AgentState(TypedDict, total=False):
         request: str
         employee_email: str
         search_query: str
@@ -32,3 +32,10 @@ class AgentState(TypedDict):
         critique: List[str]
         send_status: bool
         # report: Dict       ######     # <-- final validated Pydantic model (as dict)
+        
+        # HITL
+        human_approved: bool
+        reviewer_id: str
+        approval_comments: Optional[str]
+        status: str
+        employee_email: str
