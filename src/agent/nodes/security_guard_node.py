@@ -14,5 +14,5 @@ def security_guard(state: AgentState):
         print(f"\U0001F6AB Security Guard -> Blocked due to: {securityGuardResult.block_reason}")
         return {"security_status": "Blocked"}
     else:
-        print(f"\U0001F6E1 Security Guard -> Passed")
+        print("🛡 Security Guard -> Passed")
         return {"security_status": "Approved"}

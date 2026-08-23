@@ -5,7 +5,7 @@ from datetime import datetime
 
 class HelpdeskRequest(BaseModel):
     user_id: str
-    user_email: EmailStr
+    requester_email: EmailStr
     issue_description: str
     
     
@@ -14,7 +14,6 @@ class EmailDraft(BaseModel):
     subject: str
     recipient: str
     body: str
-    confidence:float
     
     
 class DraftResponse(BaseModel):
@@ -25,13 +24,14 @@ class DraftResponse(BaseModel):
     security_flag:bool=False
     
 
-# class PendingDraftItem(BaseModel):
-#     draft_id: str
-#     thread_id: str
-#     created_at: datetime
-#     user_email: EmailStr
-#     draft: EmailDraft
-#     security_flag:bool
+class PendingDraftItem(BaseModel):
+    draft_id: str
+    thread_id: str
+    created_at: datetime
+    user_email: EmailStr
+    draft: EmailDraft
+    status:str ="pending_approval"
+    security_flag: Optional[bool] = False
     
     
 class ApprovalDecisionInput(BaseModel):

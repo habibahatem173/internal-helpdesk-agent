@@ -49,3 +49,4 @@ Body: {draft_output.body}\n""")
     # score: {draft_output.confidence}\n""")
 
     return {"draft": draft_output}
+
