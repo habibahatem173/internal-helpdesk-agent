@@ -14,7 +14,7 @@ class Draft(BaseModel):
                 "Contact: support@company.com"
                 )
         )
-        # confidence: float = Field(description="A score between 0.0 and 1.0 indicating how confident you are that the retrieved context fully answers the request.")
+        confidence: float = Field(description="A score between 0.0 and 1.0 indicating how confident you are that the retrieved context fully answers the request.")
 
 
 class AgentState(TypedDict, total=False):
