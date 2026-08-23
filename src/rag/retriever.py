@@ -24,6 +24,7 @@ def get_retriever(index: VectorStoreIndex):
 
 def retrieve(
     query: str,
+    top_k: int=3,
     index: VectorStoreIndex | None = None,
 ) -> RetrievalResult:
 
@@ -42,7 +43,7 @@ def retrieve(
 
     chunks = []
 
-    for hit in hits:
+    for hit in hits[0:top_k]:
         metadata = hit.node.metadata or {}
 
         chunks.append(
